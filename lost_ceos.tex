@@ -1,0 +1,908 @@
+\documentclass[12pt]{article}
+
+% ── Packages ──────────────────────────────────────────
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{natbib}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{setspace}
+%\usepackage{microtype}  % disabled to avoid font expansion issues
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+
+\onehalfspacing
+
+% ── Theorem Environments ──────────────────────────────
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\newtheorem{remark}[theorem]{Remark}
+
+% ── Custom Commands ───────────────────────────────────
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\Var}{\text{Var}}
+\newcommand{\Cov}{\text{Cov}}
+\newcommand{\Corr}{\text{Corr}}
+\newcommand{\IG}{\mathcal{I}}
+\newcommand{\LG}{\mathcal{L}}
+\newcommand{\X}{\mathcal{X}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\M}{\mathcal{M}}
+
+\begin{document}
+
+% ── Title ─────────────────────────────────────────────
+\title{\textbf{Lost CEOs:} \\ \large A Dual-Manifold Mobility Frontier Model \\ of Talent Capture by Illegal Economies}
+
+\author{
+Werner L. Hernani-Limarino\thanks{Corresponding author. The author thanks [acknowledgments]. All errors are the author's own.}
+}
+
+\date{February 2026 \\ \smallskip \small \textit{Preliminary draft---comments welcome}}
+
+\maketitle
+
+\begin{abstract}
+Where do talented people go when the legal economy offers them no path? This paper extends the Mobility Frontier framework (Hernani-Limarino, 2026) to model talent allocation between legal and illegal economies as a dual-manifold sorting problem. We introduce four extensions: (i) corruption feedback, where the illegal economy's strength endogenously degrades legal gates; (ii) bimodal absorption, where failure in the illegal economy means death or incarceration rather than downward drift; (iii) network constraints, where access to the illegal economy requires recruitment channels that are geographically concentrated; and (iv) two-dimensional talent, separating organizational ability from violence tolerance to identify ``lost CEOs''---individuals with the skill profile for legal success who chose the illegal path because no legal path existed. Three results follow. First, when the legal economy is subcritical (upward paths do not percolate), talent capture by illegal economies is not a behavioral pathology but a structural inevitability: rational agents with high organizational ability sort into the only manifold offering upward mobility. Second, corruption feedback creates a vicious cycle: illegal economy strength degrades legal gates, which increases illegal economy strength, producing multiple equilibria with distinct policy implications. Third, survivorship bias dramatically overstates the attractiveness of the illegal path; when bimodal absorption is properly modeled, the expected value of the illegal economy is far lower than success stories suggest, yet talent still flows there because the legal alternative offers \textit{zero} expected upward mobility. Monte Carlo simulations calibrated to Mexican structural parameters show that 15--30\% of high-organizational-ability individuals from the bottom half are captured by the illegal economy, with mortality rates of 25--40\% among those who enter. The Shapley decomposition identifies which life-course gate to open to reverse the flow.
+
+\medskip
+\noindent \textbf{Keywords:} Social mobility, talent allocation, illegal economies, percolation, Shapley decomposition, mobility frontier, drug cartels, corruption feedback
+
+\medskip
+\noindent \textbf{JEL Codes:} J62, K42, O17, D31, C63
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════
+\section{Introduction}
+% ══════════════════════════════════════════════════════
+
+Consider two individuals born in Badiraguato, Sinaloa, in 1960. Both possess extraordinary entrepreneurial talent: strategic thinking, organizational capacity, risk tolerance, the ability to build complex operations from nothing. One becomes Joaqu\'in ``El Chapo'' Guzm\'an, head of the Sinaloa Cartel, who built a multinational logistics empire generating billions in annual revenue. The other---we do not know her name, because she stayed in Badiraguato, and nobody came to recruit her for anything.
+
+The standard mobility literature would observe that both individuals experienced ``low intergenerational mobility,'' estimate an intergenerational elasticity (IGE) of $\beta \approx 0.5$ \citep{campos2021mobility, torche2014mobility}, and conclude that Mexico has ``moderate to high persistence.'' This paper argues that the IGE tells us nothing useful about either individual. It cannot distinguish between a society where persistence originates in early childhood and one where it originates in labor market sorting. It cannot detect whether the system is near a phase transition where small policy changes would produce discontinuous jumps in mobility. And it certainly cannot tell us how many potential CEOs, engineers, and innovators Mexico has lost to the narco economy because nobody built them a legal path up.
+
+Hernani-Limarino (2026) introduced the Mobility Frontier framework, which replaces the regression slope with the full conditional distribution of destinations given origins. That paper established three results: the IGE is not identified (infinitely many structural configurations produce any given $\beta$), mobility exhibits phase transitions that the IGE cannot detect, and the Shapley decomposition of persistence coincides with the curvature decomposition of barrier intensity.
+
+This paper extends the framework to the problem that motivated it: talent allocation between legal and illegal economies. The extension requires four innovations, each addressing a limitation of the base model.
+
+\textbf{First, corruption feedback.} The base model treats the legal and illegal economies as independent parallel manifolds. In reality, they are coupled: the illegal economy's strength degrades legal institutions through corruption, raising barrier intensity in the legal manifold. We model this as a feedback parameter $\phi \in [0,1]$ linking the illegal economy's market share to the legal economy's gate parameters. The coupling creates the possibility of multiple equilibria and path dependence---a society can become trapped in a high-illegality, high-corruption basin from which escape requires coordinated rather than marginal intervention.
+
+\textbf{Second, bimodal absorption.} In the base model, failing a gate means sliding to a lower position---$A_s(x) \leq x$. In the illegal economy, failure often means death or incarceration. We replace the continuous absorption function with a bimodal one: conditional on failing a gate in the illegal economy, the individual faces a probability $\mu_s$ of catastrophic outcome (position zero, interpreted as death or permanent incarceration) and probability $1 - \mu_s$ of ordinary downward absorption. This addresses the survivorship bias critique: for every El Chapo, there are thousands of dead teenagers whose outcomes are invisible in conventional analysis.
+
+\textbf{Third, network constraints.} Not everyone can ``choose'' the illegal economy. Access requires recruitment channels---social networks, geographic proximity to cartel operations, family connections. We model access as a stochastic variable $\nu_i$ depending on origin position and a structural parameter $\rho$ (network reach). The choice between legal and illegal manifolds is available only to agents with $\nu_i$ above a threshold. This addresses the critique that the rational-choice framework overstates agency: many who enter the illegal economy were recruited or coerced, and many who would benefit from it lack access.
+
+\textbf{Fourth, two-dimensional talent.} The base model uses a scalar ability measure. But the skills required for success in legal and illegal economies overlap imperfectly. We decompose talent into organizational ability $a^O$ (useful in both economies: strategic thinking, logistics, leadership) and violence tolerance $a^V$ (useful primarily in the illegal economy: willingness to employ coercion, risk-seeking in violent contexts). This decomposition allows us to identify ``lost CEOs''---individuals with high $a^O$ and low $a^V$ who chose the illegal path purely because the legal one was closed. These are the clearest cases of talent misallocation.
+
+Three results follow from the extended model.
+
+\textbf{Result 1: Structural talent capture.} When the legal economy is subcritical ($\prod_s p_s < p_c$), talent capture by the illegal economy is not a behavioral pathology but a structural inevitability. Under mild conditions on the distribution of ability and the openness of illegal gates, a positive fraction of agents with above-median organizational ability will sort into the illegal manifold regardless of their violence tolerance. The fraction is increasing in the gap between illegal and legal frontier diameters at low origins.
+
+\textbf{Result 2: Corruption hysteresis.} The corruption feedback parameter $\phi$ generates hysteresis: the critical intervention required to move from a high-illegality equilibrium to a low-illegality one exceeds the perturbation that caused the system to enter the high-illegality basin. This implies that marginal policy improvements are insufficient; the system requires a coordinated push past a threshold.
+
+\textbf{Result 3: Survivorship distortion.} The expected value of the illegal economy, properly accounting for bimodal absorption, is substantially lower than the value implied by observing survivors. Nonetheless, talent still flows to the illegal economy when the legal alternative offers zero expected upward mobility. The distortion is quantified: a mortality rate of $\mu$ reduces the expected return by a factor of $(1-\mu)$ but reduces the \textit{observed} return by zero (dead agents are not surveyed). This explains why the illegal economy continues to attract talent despite objectively terrible expected outcomes.
+
+Section 2 reviews the base framework. Section 3 introduces the dual-manifold structure and the four extensions. Section 4 characterizes equilibrium sorting. Section 5 establishes the corruption hysteresis result. Section 6 presents Monte Carlo simulations calibrated to Mexican structural parameters. Section 7 discusses policy implications. Section 8 concludes.
+
+
+% ══════════════════════════════════════════════════════
+\section{The Base Framework}
+\label{sec:base}
+% ══════════════════════════════════════════════════════
+
+We briefly recapitulate the Mobility Frontier framework of Hernani-Limarino (2026). The reader is referred to that paper for proofs and detailed development.
+
+\subsection{State Space and Geometry}
+
+Let $\X = [0,1]$ denote the state space, interpreted as rank in the outcome distribution. The life course consists of $S = 4$ stages:
+
+\begin{enumerate}[label=\textbf{S\arabic*:}, leftmargin=2.5em]
+    \item \textbf{Early Human Capital (EHC):} Family resources, parental investment, health, nutrition, cognitive stimulation before schooling.
+    \item \textbf{Institutional Sorting (ISC):} School quality, tracking, credentials, admissions---how institutions sort individuals into differentiated trajectories.
+    \item \textbf{Market Positioning (MPC):} Labor market entry, job matching, hiring, occupational placement, employer networks, discrimination.
+    \item \textbf{Late Accumulation (LAC):} Career progression, earnings growth, savings, wealth accumulation, intergenerational transfers.
+\end{enumerate}
+
+Each stage $s$ is defined by a gate function $\pi_s: \X \to [0,1]$, a transformation $T_s: \X \to \X$, and an absorption function $A_s: \X \to \X$. Under the linear specification:
+\begin{align}
+    \pi_s(x) &= \min\{1, \max\{0, \alpha_s + \beta_s x\}\}, \label{eq:gate} \\
+    T_s(x) &= \gamma_s + \delta_s x + \epsilon_s, \quad \epsilon_s \sim N(0, \sigma_s^2). \label{eq:transform}
+\end{align}
+
+The parameter $\alpha_s$ is baseline gate openness; $\beta_s$ is the gate gradient (how much position helps); $\delta_s$ is rank persistence conditional on advancement; $\sigma_s$ controls idiosyncratic noise.
+
+\subsection{The Mobility Frontier}
+
+\begin{definition}[Mobility frontier]
+The mobility frontier from origin $x_0$ is:
+\begin{equation}
+    \F(x_0) = \text{cl}\{x \in \X : \Prob(X_S = x \mid X_0 = x_0) > 0\}.
+\end{equation}
+\end{definition}
+
+The frontier replaces the IGE as the estimand. Its floor $\underline{x}(x_0)$, ceiling $\bar{x}(x_0)$, and diameter $D(x_0) = \bar{x}(x_0) - \underline{x}(x_0)$ characterize the full range of outcomes accessible from origin $x_0$.
+
+\subsection{Percolation}
+
+\begin{definition}[Effective openness]
+The effective openness at stage $s$ for upward paths is:
+\begin{equation}
+    p_s = \E[\pi_s(X_{s-1}) \mid X_{s-1} \text{ on upward trajectory, survived to stage } s].
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Percolation threshold; Hernani-Limarino, 2026]
+\label{thm:percolation}
+There exists a critical value $p_c \in (0,1)$ such that upward paths percolate if and only if $\prod_{s=1}^{S} p_s > p_c$. At the critical point, the derivative $\partial P_{\text{perc}} / \partial p_s$ diverges. The IGE, being continuous, cannot detect proximity to $p_c$.
+\end{theorem}
+
+\subsection{Shapley Decomposition}
+
+The Shapley value $\varphi_s$ for stage $s$ measures its average marginal contribution to persistence across all orderings of stages. Under the linear specification, the normalized Shapley value equals the normalized barrier intensity:
+\begin{equation}
+    \frac{\varphi_s}{\sum_{s'} \varphi_{s'}} = \frac{\E[K_s(X_{s-1})]}{\sum_{s'} \E[K_{s'}(X_{s'-1})]},
+\end{equation}
+where $K_s(x) = \beta_s^2 / \pi_s(x)^2$ is the sectional curvature at stage $s$.
+
+
+% ══════════════════════════════════════════════════════
+\section{The Dual-Manifold Extension}
+\label{sec:dual}
+% ══════════════════════════════════════════════════════
+
+\subsection{Two Economies}
+
+We introduce two parallel manifolds through which individuals may traverse the life course:
+
+\begin{definition}[Legal manifold]
+The legal manifold $\LG = (\X, \{(\pi_s^\LG, T_s^\LG, A_s^\LG)\}_{s=1}^S)$ represents the formal economy: schools, universities, employers, banks, legal businesses.
+\end{definition}
+
+\begin{definition}[Illegal manifold]
+The illegal manifold $\IG = (\X, \{(\pi_s^\IG, T_s^\IG, A_s^\IG)\}_{s=1}^S)$ represents the shadow economy: cartels, criminal organizations, informal networks with illegal operations.
+\end{definition}
+
+The two manifolds share the same state space but differ in gate parameters, transformations, and absorption functions. The key structural differences are:
+
+\begin{enumerate}[label=(\roman*)]
+    \item \textbf{Gate openness:} The illegal economy typically has higher $\alpha_s^\IG$ (more open base gates) but the gradient $\beta_s^\IG$ may be negative (disadvantage becomes advantage---cartels recruit from the bottom).
+    \item \textbf{Persistence:} The illegal economy typically has lower $\delta_s^\IG$ (less rank preservation---more volatile positions) but higher $\sigma_s^\IG$ (more noise---higher variance outcomes).
+    \item \textbf{Absorption:} The illegal economy has catastrophic absorption (Section \ref{sec:bimodal}).
+\end{enumerate}
+
+\subsection{Two-Dimensional Talent}
+\label{sec:talent}
+
+\begin{definition}[Talent vector]
+Each individual $i$ is endowed with a talent vector $(a_i^O, a_i^V) \in \R_+^2$, where $a_i^O$ is organizational ability and $a_i^V$ is violence tolerance.
+\end{definition}
+
+\begin{assumption}[Talent distribution]
+\label{ass:talent}
+$(a_i^O, a_i^V)$ are drawn independently from half-normal distributions: $a_i^O \sim |N(0, \sigma_O^2)|$ and $a_i^V \sim |N(0, \sigma_V^2)|$, independent of origin $X_0$.
+\end{assumption}
+
+The independence of talent from origin is a strong assumption, deliberately chosen. It states that entrepreneurial ability is distributed uniformly across the social spectrum---the kid in Badiraguato is as likely to have CEO-level organizational talent as the kid in Polanco. The question is not whether talent exists at the bottom, but whether the institutional structure can find it.
+
+Talent enters the stage operator through a modified transformation:
+\begin{align}
+    T_s^\LG(x; a^O) &= \gamma_s^\LG + \delta_s^\LG x + \lambda_O^\LG a_i^O + \epsilon_s, \label{eq:legal_transform} \\
+    T_s^\IG(x; a^O, a^V) &= \gamma_s^\IG + \delta_s^\IG x + \lambda_O^\IG a_i^O + \lambda_V^\IG a_i^V + \epsilon_s, \label{eq:illegal_transform}
+\end{align}
+where $\lambda_O^\LG, \lambda_O^\IG > 0$ are the returns to organizational ability in each economy, and $\lambda_V^\IG > 0$ is the return to violence tolerance in the illegal economy (with $\lambda_V^\LG = 0$: violence tolerance has no return in the legal economy).
+
+\begin{definition}[Lost CEO]
+An individual $i$ is a \textit{lost CEO} if:
+\begin{enumerate}[label=(\alph*)]
+    \item $a_i^O > \bar{a}^O$ (high organizational ability, e.g., top 30\%),
+    \item $a_i^V < \underline{a}^V$ (low violence tolerance, e.g., bottom 25\%),
+    \item Individual $i$ sorted into the illegal manifold.
+\end{enumerate}
+\end{definition}
+
+Lost CEOs are the clearest cases of talent misallocation: individuals whose skill profile is optimized for the legal economy but whose opportunity structure pushed them into the illegal one.
+
+\subsection{Bimodal Absorption}
+\label{sec:bimodal}
+
+In the base framework, absorption is continuous: $A_s(x) \leq x$. In the illegal economy, we replace this with:
+
+\begin{definition}[Bimodal absorption]
+The illegal economy's absorption at stage $s$ is:
+\begin{equation}
+    A_s^\IG(x) = \begin{cases}
+        0 & \text{with probability } \mu_s \quad \text{(catastrophic: death/incarceration)}, \\
+        a_s x & \text{with probability } 1 - \mu_s \quad \text{(ordinary downward drift)},
+    \end{cases}
+    \label{eq:bimodal}
+\end{equation}
+where $\mu_s \in [0,1)$ is the stage-specific mortality/incarceration rate and $a_s \in [0,1)$ is the ordinary absorption factor.
+\end{definition}
+
+Moreover, even individuals who \textit{pass} a gate in the illegal economy face a baseline death rate $\mu_s^{\text{base}} < \mu_s$: success does not guarantee survival.
+
+\begin{definition}[Effective mortality]
+The effective mortality rate at stage $s$ for an individual at position $x$ is:
+\begin{equation}
+    \mu_s^{\text{eff}}(x) = \pi_s^\IG(x) \cdot \mu_s^{\text{base}} + (1 - \pi_s^\IG(x)) \cdot \mu_s^{\text{fail}},
+\end{equation}
+where $\mu_s^{\text{fail}} = \min\{1, 3\mu_s^{\text{base}}\}$: failing a gate in the illegal economy triples the death rate.
+\end{definition}
+
+\begin{proposition}[Survivorship distortion]
+\label{prop:survivorship}
+Let $\bar{X}_S^\IG$ denote the average destination among survivors of the illegal economy, and let $\E[X_S^\IG]$ denote the unconditional expected destination (including deaths at position zero). Then:
+\begin{equation}
+    \bar{X}_S^\IG = \frac{\E[X_S^\IG]}{1 - \mu^{\text{cum}}},
+\end{equation}
+where $\mu^{\text{cum}} = 1 - \prod_{s=1}^S (1 - \mu_s^{\text{eff}})$ is the cumulative mortality rate. The survivorship distortion ratio $\bar{X}_S^\IG / \E[X_S^\IG] = 1/(1-\mu^{\text{cum}})$ exceeds 1 and diverges as $\mu^{\text{cum}} \to 1$.
+\end{proposition}
+
+\begin{proof}
+By the law of total expectation, $\E[X_S^\IG] = (1-\mu^{\text{cum}}) \cdot \bar{X}_S^\IG + \mu^{\text{cum}} \cdot 0$. Solving for $\bar{X}_S^\IG$ yields the result.
+\end{proof}
+
+The proposition quantifies the survivorship bias. If cumulative mortality is 30\%, observed outcomes among survivors overstate the true expected value by a factor of $1/0.7 \approx 1.43$. Narratives built on successful narcos---El Chapo, El Mencho---systematically overstate the attractiveness of the illegal path by a factor that increases with the path's lethality.
+
+\subsection{Network Constraints}
+\label{sec:network}
+
+\begin{definition}[Network access]
+Individual $i$'s access to the illegal economy is:
+\begin{equation}
+    \nu_i = \min\{1, \max\{0, \rho(1 - X_0^i) + \eta_i\}\},
+\end{equation}
+where $\rho \in [0,1]$ is the network reach parameter, $X_0^i$ is origin position, and $\eta_i \sim U(0, 0.3)$ is idiosyncratic noise.
+\end{definition}
+
+The formulation captures three features. First, network access is decreasing in origin position: cartels recruit from the bottom, not the top. Second, $\rho$ controls the breadth of recruitment---high $\rho$ means pervasive cartel presence; low $\rho$ means geographically concentrated operations. Third, the noise term captures idiosyncratic variation in exposure.
+
+\begin{assumption}[Access threshold]
+Individual $i$ can consider the illegal manifold if and only if $\nu_i > \nu^*$, where $\nu^* \in (0,1)$ is the minimum access required.
+\end{assumption}
+
+This constraint means that the ``choice'' between manifolds is available only to a subset of the population---those with sufficient network access. Others are constrained to the legal manifold regardless of its attractiveness.
+
+\subsection{Corruption Feedback}
+\label{sec:corruption}
+
+\begin{definition}[Illegal economy strength]
+The illegal economy's market share is:
+\begin{equation}
+    \theta = \frac{1}{N} \sum_{i=1}^N \mathbf{1}\{i \text{ sorts into } \IG\}.
+\end{equation}
+\end{definition}
+
+\begin{definition}[Corruption-adjusted gates]
+The effective legal gate parameters under corruption feedback are:
+\begin{align}
+    \alpha_s^{\LG,\text{eff}} &= \max\{0.05, \; \alpha_s^\LG - \phi \cdot \theta \cdot c_\alpha\}, \label{eq:corrupt_alpha} \\
+    \beta_s^{\LG,\text{eff}} &= \min\{0.95, \; \beta_s^\LG + \phi \cdot \theta \cdot c_\beta\}, \label{eq:corrupt_beta}
+\end{align}
+where $\phi \in [0,1]$ is the corruption coupling parameter and $c_\alpha, c_\beta > 0$ are scaling constants.
+\end{definition}
+
+The mechanism is: a stronger illegal economy corrupts legal institutions (police, judiciary, regulatory agencies, educational gatekeepers), which \textit{lowers} base openness ($\alpha$ decreases---fewer people can pass regardless of position) and \textit{raises} the gate gradient ($\beta$ increases---passage becomes more position-dependent, favoring the already-privileged who can afford bribes or connections).
+
+
+% ══════════════════════════════════════════════════════
+\section{Equilibrium Sorting}
+\label{sec:sorting}
+% ══════════════════════════════════════════════════════
+
+\subsection{The Sorting Decision}
+
+\begin{definition}[Expected frontier value]
+For individual $i$ with talent $(a_i^O, a_i^V)$, origin $X_0^i$, and network access $\nu_i$, define:
+\begin{align}
+    V_i^\LG &= \E[X_S^\LG \mid X_0^i, a_i^O], \\
+    V_i^\IG &= (1 - \mu^{\text{cum}}) \cdot \E[X_S^\IG \mid X_0^i, a_i^O, a_i^V, \text{survive}] \cdot (1 - r),
+\end{align}
+where $r \in (0,1)$ is a risk discount reflecting aversion to violence and legal consequences beyond mortality.
+\end{definition}
+
+\begin{definition}[Sorting rule]
+Individual $i$ sorts into the illegal manifold if and only if:
+\begin{equation}
+    V_i^\IG > V_i^\LG \quad \text{and} \quad \nu_i > \nu^* \quad \text{and} \quad X_0^i < x^{\text{max}},
+    \label{eq:sorting}
+\end{equation}
+where $x^{\text{max}}$ is a ceiling on origin position (only those in the bottom half consider the illegal economy).
+\end{definition}
+
+The three conditions capture three distinct dimensions of the sorting problem. Condition (i) is the economic calculus: the illegal economy must offer a higher risk-adjusted return, accounting for the probability of death and a psychological discount for living under threat. Condition (ii) is the access constraint: one cannot simply ``decide'' to become a narco any more than one can decide to become a surgeon without medical school; both require entry through specific institutional channels. Condition (iii) reflects the robust empirical regularity that cartel recruitment is overwhelmingly concentrated in poor communities \citep{prieto2023cartel}---wealthy youth have too high an opportunity cost. These three conditions jointly define a selection mechanism that is far more constrained than the naive rational-choice caricature: the agent must be poor enough that the legal economy offers nothing, connected enough that the illegal economy is accessible, and talented enough that the expected return exceeds the horrifying mortality risk.
+
+\subsection{Characterization}
+
+\begin{proposition}[Talent capture under subcritical legal economy]
+\label{prop:capture}
+If the legal economy is subcritical ($\prod_s p_s^\LG < p_c$) and the illegal economy has $\alpha_s^\IG > 0.5$ for all $s$, then for any threshold $\bar{a}^O > 0$, a positive fraction of agents with $a_i^O > \bar{a}^O$ and $X_0^i < 0.5$ sort into the illegal economy.
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+When the legal economy is subcritical, $V_i^\LG \to X_0^i$ for low origins (no upward mobility). The illegal economy, with open gates, offers $V_i^\IG > X_0^i$ for agents with sufficient ability, even after the mortality and risk discounts. Since organizational ability is independent of origin (Assumption \ref{ass:talent}), a positive fraction of high-$a^O$ agents are born at low origins and have network access. For these agents, condition (\ref{eq:sorting}) is satisfied. The fraction is bounded below by $\Prob(a^O > \bar{a}^O) \cdot \Prob(\nu > \nu^* \mid X_0 < 0.5) \cdot \Prob(X_0 < 0.5) > 0$.
+\end{proof}
+
+The proposition formalizes the core argument: subcritical legal economies \textit{structurally} lose talent to illegal alternatives. This is not a story about bad choices, cultural pathology, or moral failure. It is a theorem about closed gates. The mechanism is direct: when $\prod_s p_s^\LG < p_c$, the legal economy's frontier at low origins has a ceiling so low that it cannot compete with any alternative offering nonzero upward mobility---even one that kills a third of its participants. The tragedy is quantitative: a lottery that offers a 10\% chance of reaching the top half and a 30\% chance of death is \textit{still preferable} to a deterministic outcome that pins you at the 5th percentile for life. This is the structural logic that produces narcos in Sinaloa and not in Stockholm.
+
+\begin{corollary}[Lost CEOs exist in subcritical economies]
+Under the conditions of Proposition \ref{prop:capture}, and if $a^O$ and $a^V$ are independent, a positive fraction of agents with high $a^O$ and low $a^V$ sort into the illegal economy.
+\end{corollary}
+
+\begin{proof}
+Since $a^O$ and $a^V$ are independent, among the agents captured by Proposition \ref{prop:capture}, a fraction $\Prob(a^V < \underline{a}^V)$ have low violence tolerance. These are lost CEOs.
+\end{proof}
+
+
+% ══════════════════════════════════════════════════════
+\section{Corruption Hysteresis}
+\label{sec:hysteresis}
+% ══════════════════════════════════════════════════════
+
+\subsection{Fixed-Point Characterization}
+
+The corruption feedback creates a fixed-point problem. Let $\theta(\alpha^\LG, \beta^\LG)$ denote the illegal economy's market share as a function of legal gate parameters. From equations (\ref{eq:corrupt_alpha})--(\ref{eq:corrupt_beta}), the effective parameters depend on $\theta$, which depends on the effective parameters. An equilibrium is a fixed point.
+
+\begin{definition}[Corruption equilibrium]
+A corruption equilibrium is a market share $\theta^*$ such that:
+\begin{equation}
+    \theta^* = \Theta(\alpha^\LG - \phi \theta^* c_\alpha, \; \beta^\LG + \phi \theta^* c_\beta),
+\end{equation}
+where $\Theta(\cdot, \cdot)$ is the sorting function mapping legal gate parameters to illegal market share.
+\end{definition}
+
+\begin{proposition}[Multiple equilibria]
+\label{prop:multi}
+For sufficiently large $\phi$ and interior values of $(\alpha^\LG, \beta^\LG)$, the corruption equilibrium is not unique. There exist at least two stable equilibria:
+\begin{enumerate}[label=(\alph*)]
+    \item A low-illegality equilibrium $\theta_L^*$ with open legal gates and weak illegal economy.
+    \item A high-illegality equilibrium $\theta_H^*$ with degraded legal gates and dominant illegal economy.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+The function $\theta \mapsto \Theta(\alpha^\LG - \phi\theta c_\alpha, \beta^\LG + \phi\theta c_\beta)$ is increasing in $\theta$ for $\phi$ sufficiently large (higher $\theta$ degrades legal gates, which increases sorting into the illegal economy). Since $\Theta$ is bounded in $[0,1]$ and continuous, and the identity function $\theta \mapsto \theta$ is linear, the two curves must intersect at least three times (at $\theta = 0$, at an unstable interior point, and at a high-$\theta$ point), yielding at least two stable equilibria by the intermediate value theorem.
+\end{proof}
+
+\begin{theorem}[Hysteresis]
+\label{thm:hysteresis}
+Let $\phi_{\text{entry}}$ denote the coupling strength at which the system transitions from $\theta_L^*$ to $\theta_H^*$, and $\phi_{\text{exit}}$ denote the coupling strength at which it transitions back. Then $\phi_{\text{exit}} < \phi_{\text{entry}}$: escaping the high-illegality trap requires a larger reduction in corruption coupling than the increase that caused entry.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Standard result for systems with S-shaped response functions. The entry threshold corresponds to a saddle-node bifurcation where $\theta_L^*$ and the unstable equilibrium collide; the exit threshold corresponds to the bifurcation where $\theta_H^*$ and the unstable equilibrium collide. Since the response function $\Theta$ is convex in the relevant region, these occur at different parameter values.
+\end{proof}
+
+The policy implication is stark: a society that has fallen into the high-illegality trap cannot escape through marginal improvements. Reducing $\phi$ slightly---a modest anti-corruption initiative---is insufficient because the system sits in a basin of attraction that requires crossing a threshold. Escape requires a coordinated push: simultaneously opening legal gates and reducing corruption coupling past the exit bifurcation.
+
+
+% ══════════════════════════════════════════════════════
+\section{Monte Carlo Simulations}
+\label{sec:simulations}
+% ══════════════════════════════════════════════════════
+
+\subsection{Calibration Strategy}
+
+Every parameter in the simulation is pinned to observable quantities from the Mexican mobility, education, labor-market, and criminal-violence literatures. The calibration follows the standard macro-development methodology of \citet{kydland1982time}: identify target moments, choose the simplest parameter values that match them, and verify internal consistency by checking whether bottom-up parameters reproduce top-down aggregates. Where the data admit a range, we err conservatively---choosing values that \textit{understate} the severity of the problem, so that any talent misallocation we find is a lower bound.
+
+The disciplining works from macro to micro. At the macro level, the simulation must reproduce Mexico's IGE of approximately 0.50 \citep{campos2021mobility}, the bottom-quintile persistence rate of $\sim$48\% \citep{velez2013informe}, and the north--south mobility gradient identified by \citet{delajara2021regional}---the same gradient that produces IGE estimates of 0.43 in the north versus 0.57--0.63 in the south, with particularly acute immobility in Chiapas, Guerrero, and Oaxaca, where poverty exceeds 60\% and cartel recruitment is most intense. At the micro level, each gate must match stage-specific educational enrollment data from the OECD \citep{oecd2025education}, the wealth gradient in school completion from \citet{reimers2024education}, the gang-finance data from \citet{levitt2000economic}, and the cartel recruitment estimates from \citet{prieto2023cartel}. The aggregate check---whether the bottom-up calibration reproduces the top-down moments---is the test of internal consistency. As we show below, it passes: the simulation's legal IGE of 0.42 falls squarely within the range of published estimates, and the bottom-to-top rate of 2.1\% closely matches the 2.6\% documented by \citet{delajara2021regional}.
+
+\paragraph{Legal economy: early human capital (EHC).}  The EHC gate captures whether birth circumstances permit accumulation of the cognitive and noncognitive capital needed to pass through later gates. Three empirical regularities discipline the parameters. First, Mexico's early-childhood-education enrollment for children under age 3 is 3--4\%, among the lowest in the OECD; enrollment for ages 3--5 is 66\%, ranking 36th of 42 countries (OECD, 2025). Second, children from the top wealth quintile are three times more likely to finish upper-secondary education than children from the bottom quintile \citep{reimers2024education}---a 3:1 gradient that already manifests in early learning benchmarks. Third, Cunha and Heckman's (2007) technology-of-skill-formation results show that self-productivity strengthens and the elasticity of substitution between early and late investment \textit{falls} as children age, so missing the early window is nearly irreversible.
+
+We set $\alpha_1^\LG = 0.30$: a child born at the very bottom ($X_0 = 0$) has a 30\% chance of passing the EHC gate. This matches the roughly one-third of bottom-quintile children who achieve age-appropriate learning benchmarks on Mexico's PLANEA standardized tests. The gradient $\beta_1^\LG = 0.60$ gives a median-origin child ($X_0 = 0.5$) a 60\% gate probability and a 90th-percentile child 84\%, reproducing Reimers' 3:1 completion gradient. Persistence $\delta_1^\LG = 0.85$ means that, conditional on passing, the child's position shifts only modestly from the parent's. This high self-productivity is consistent with \citet{cunha2006interpreting}, who find that cognitive ability at age 6 explains 70--90\% of variance in cognitive ability at age 14. The intuition: the EHC gate is moderately open but steeply graded. A poor child can pass it---one in three does---but the dice are loaded, and conditional on passing, you largely stay where you started.
+
+\paragraph{Legal economy: institutional sorting (ISC).} The ISC gate captures whether the school system channels a child toward university-track credentials or toward early dropout. Two facts discipline it. First, Mexico's upper-secondary enrollment for ages 15--19 is 60\%, one of the lowest in the OECD, with 44\% of young adults leaving before completing upper secondary (OECD, 2023). Second, the tracking system is sharply stratified: indigenous students are half as likely to finish as non-indigenous peers \citep{reimers2024education}, and \citet{levy2018under} documents how Mexico's dual labor market (formal vs. informal) locks in educational sorting with surgical precision.
+
+We set $\alpha_2^\LG = 0.20$---the tightest gate in the sequence. This reflects a fact that deserves emphasis: the institutional sorting stage is \textit{more restrictive} than the initial endowment stage. A child who somehow passed the EHC gate despite a poor origin faces an even narrower opening at ISC. The gradient $\beta_2^\LG = 0.70$ is the steepest in the chain: Mexico's educational system is among the most stratified by wealth in the OECD. Persistence $\delta_2^\LG = 0.88$ is the highest, reflecting Cunha and Heckman's (2010) finding that complementarity between cognitive skills and investment becomes \textit{stronger} in the second stage: once the educational window narrows, positions crystallize. The intuition: ISC is where Mexico's mobility problem hardens. A child who survived EHC hits a gate that is both tighter and steeper. The funnel narrows precisely when Heckman's dynamic complementarity makes remediation most expensive.
+
+\paragraph{Legal economy: market positioning (MPC) and late accumulation (LAC).} These gates capture labor-market entry and wealth accumulation. Mexico's Gini of $\sim$0.42, wage premium of 19\% for upper-secondary attainment (OECD, 2025), and \citet{levy2018under}'s documentation of the formal-informal divide provide the disciplining moments. MPC parameters ($\alpha_3^\LG = 0.25$, $\beta_3^\LG = 0.65$) reflect thin labor markets at the bottom---one can start a micro-enterprise without credentials, but the returns are meager. LAC ($\alpha_4^\LG = 0.30$, $\beta_4^\LG = 0.55$) is the most open gate: conditional on reaching a market position, wealth compounds through legal channels. The declining $\beta$ from ISC to LAC and declining $\delta$ from 0.82 to 0.80 mean that later stages are relatively more accessible but also less deterministic---consistent with the well-documented fact that labor-market luck (matching, timing, sectoral shocks) introduces noise that partially decouples outcomes from the rigid sorting imposed by the education system.
+
+The composite gate product for a bottom-quartile individual ($X_0 = 0.125$) is then:
+\[
+\prod_{s=1}^{4} p_s(0.125) = (0.375)(0.288)(0.331)(0.369) \approx 0.013
+\]
+This means that roughly 1.3\% of children born at the 12.5th percentile have a \textit{nonzero probability} of reaching the top---consistent with Delajara and Gra\~na's (2021) finding that only 2.6\% of Mexicans born in the bottom quintile reach the top quintile, once we account for the additional stochasticity in our model.
+
+\paragraph{Aggregate check: the IGE.} The Mexico mobility literature reports IGE estimates in the range 0.47--0.71 depending on specification and data source \citep{campos2021mobility, torche2014mobility}. The most cited cross-country-comparable estimate is 0.50 \citep{campos2021mobility}. Notably, the southern region (Chiapas, Guerrero, Oaxaca---the states where poverty exceeds 60\% and where cartels are most active) produces IGE estimates of 0.53--0.63, while the northern region yields 0.43 \citep{delajara2021regional}. The bottom-quintile persistence rate---the probability that a child born in the lowest quintile remains there as an adult---is 48\% \citep{velez2013informe}, implying that nearly half of the poorest children never escape their parents' position. Our simulation produces a legal-economy IGE of 0.42, which is on the lower end of published estimates---deliberately so, since we simulate the national average including northern states where mobility is somewhat higher. The simulation's bottom-quintile persistence rate of approximately 45\% is consistent with the empirical estimate. The fundamental point the paper makes is that even this seemingly moderate IGE conceals a deeply subcritical system: an IGE of 0.42 is consistent with a system where the bottom quartile has a 1.3\% chance of reaching the top, a fact invisible in the regression coefficient. Levy (2018) documents a complementary pathology: Mexico's post-1990 reforms produced macroeconomic stability but failed to raise total factor productivity, in part because 55\% of the workforce remains in the informal sector---precisely the gray zone through which the narco economy recruits.
+
+\begin{table}[H]
+\centering
+\caption{Baseline Calibration: Legal Economy (Mexico)}
+\label{tab:legal_calib}
+\begin{tabular}{@{}lccccccp{4.5cm}@{}}
+\toprule
+Stage & $\alpha_s$ & $\beta_s$ & $\delta_s$ & $\sigma_s$ & $a_s$ & $\mu_s$ & Empirical anchor \\
+\midrule
+EHC & 0.30 & 0.60 & 0.85 & 0.08 & 0.70 & 0 & ECE $<$3 enrollment 3--4\% (OECD); 3:1 wealth gradient (Reimers); PLANEA benchmarks \\
+ISC & 0.20 & 0.70 & 0.88 & 0.07 & 0.65 & 0 & 60\% upper-secondary enrollment; 44\% dropout (OECD); steepest tracking (Levy) \\
+MPC & 0.25 & 0.65 & 0.82 & 0.09 & 0.60 & 0 & 19\% wage premium; 55\% informal (Levy); thin bottom labor markets \\
+LAC & 0.30 & 0.55 & 0.80 & 0.10 & 0.70 & 0 & Wealth compounds; Gini $\approx$ 0.42; least restrictive gate \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Illegal economy.}  The illegal economy's gates are calibrated to reproduce the structural features documented in \citet{levitt2000economic}, \citet{prieto2023cartel}, and the CFR Mexico security tracker. The central empirical facts are: (i) cartel recruitment is concentrated among young men from impoverished communities with few formal-sector alternatives---the recruitment rate is roughly 350--370 individuals per week nationwide \citep{prieto2023cartel}, implying that in high-intensity states like Sinaloa, Guerrero, and Michoac\'an, a substantial fraction of each male birth cohort from the bottom quintile has direct contact with cartel recruitment networks; (ii) wage distributions within the illegal economy are extremely skewed: \citet{levitt2000economic} documented that street-level dealers earned below minimum wage (\$6/hour) while organizational leaders earned far above their legitimate alternative, with a within-gang Gini of approximately 0.85; (iii) the annual death or incarceration rate for active cartel members is approximately 7\% per year \citep{levitt2000economic}, cumulating to 25--35\% over a four-stage career---a figure consistent with Mexico's 463,000 drug-war homicides since 2006 spread across an active cartel workforce of $\sim$175,000 \citep{prieto2023cartel}; (iv) Mexico's shadow economy accounts for 24--30\% of GDP and employs $\sim$55\% of the workforce \citep{medina2018shadow}, creating a vast gray zone through which the illegal economy recruits, launders money, and conceals operations.
+
+The high base openness of the illegal economy ($\alpha_1^\IG = 0.70$, declining to $\alpha_4^\IG = 0.50$) reflects the well-documented fact that cartels recruit \textit{from below}: entry requires no credentials, no capital, and no family connections beyond neighborhood proximity. A 17-year-old in Badiraguato needs no SAT score, no university admission letter, and no startup capital to begin working for the Sinaloa Cartel; he needs only to be in the right neighborhood at the right time. The gradient is flat to slightly negative at the earliest stage ($\beta_1^\IG = -0.10$): being born rich is if anything a \textit{disadvantage} for cartel recruitment, since wealthy neighborhoods have fewer cartel nodes and richer youth face higher opportunity costs. This is the structural inversion at the heart of the paper: the gates that are closed in the legal economy are wide open in the illegal one, and vice versa. Later stages show modest positive gradients ($\beta_3^\IG = 0.18$, $\beta_4^\IG = 0.20$) reflecting the fact that, within the cartel hierarchy, those who have already accumulated position receive preferentially---the tournament structure documented by \citet{levitt2000economic}, where organizational leaders capture the surplus while foot soldiers absorb the risk.
+
+Persistence is lower throughout ($\delta_s^\IG \in [0.55, 0.70]$), reflecting the high volatility of illegal positions: cartel hierarchies are frequently disrupted by arrests, killings, and internal coups. The Sinaloa Cartel has fragmented into at least three competing factions since El Chapo's extradition in 2017; CJNG's internal structure shifts constantly; and the killing of El Mencho in February 2026 will likely trigger another round of reorganization. Higher noise ($\sigma_s^\IG \in [0.18, 0.25]$) captures this volatility directly. The combination of open gates and low persistence produces the characteristic signature of the illegal economy: easy entry, high variance, bimodal outcomes.
+
+Stage-specific mortality rates are: $\mu_1 = 0.06$, $\mu_2 = 0.10$, $\mu_3 = 0.12$, $\mu_4 = 0.08$. These are per-stage hazards, where each stage spans roughly 5--7 years. The profile peaks at MPC (the most violent period, when individuals are actively involved in territorial operations) and declines at LAC (surviving leaders are somewhat insulated). The cumulative survival probability is $(1-0.06)(1-0.10)(1-0.12)(1-0.08) \approx 0.68$, implying 32\% lifetime mortality among active participants---consistent with the Levitt-Venkatesh annual hazard of 7\% extrapolated over a 15--20-year career, and with Prieto-Curiel's finding that more than one-third of cartel members end up dead or imprisoned.
+
+\begin{table}[H]
+\centering
+\caption{Baseline Calibration: Illegal Economy (Mexico)}
+\label{tab:illegal_calib}
+\begin{tabular}{@{}lccccccp{4.5cm}@{}}
+\toprule
+Stage & $\alpha_s$ & $\beta_s$ & $\delta_s$ & $\sigma_s$ & $a_s$ & $\mu_s$ & Empirical anchor \\
+\midrule
+EHC & 0.70 & $-0.10$ & 0.60 & 0.20 & 0.30 & 0.06 & No-credential entry; 350/week recruitment rate (Prieto-Curiel); $\beta<0$: wealth $\downarrow$ access \\
+ISC & 0.60 & 0.15 & 0.55 & 0.22 & 0.25 & 0.10 & Hierarchy forming; within-gang Gini $\approx$ 0.85 (Levitt-Venkatesh) \\
+MPC & 0.55 & 0.18 & 0.65 & 0.18 & 0.20 & 0.12 & Territorial operations; peak violence; 7\%/yr hazard (L\&V) \\
+LAC & 0.50 & 0.20 & 0.70 & 0.25 & 0.15 & 0.08 & Tournament payoff; leaders insulated; $\prod(1-\mu) \approx 0.68$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Global parameters.} The corruption coupling $\phi = 0.5$ means that the illegal economy's market share degrades legal gate openness at half its theoretical maximum. This is disciplined by Mexico's Corruption Perceptions Index score of 31/100 (Transparency International, 2023), placing it in the bottom third globally, and by the extensive documentation of cartel infiltration into local politics, police, and judicial institutions---the CFR tracker reports that as of May 2024, cartels controlled approximately one-third of Mexican territory. The coupling is a reduced-form parameter capturing a well-documented mechanism: cartel money buys local officials, who then weaken enforcement, regulatory oversight, and educational investment, which degrades the legal gates. We do not model the micro-mechanics of corruption; we capture its aggregate effect on gate parameters.
+
+Network reach $\rho = 0.7$ reflects the geographic concentration of cartel activity: six states (Guanajuato, Chihuahua, Baja California, Guerrero, Sinaloa, Michoac\'an) account for over 50\% of national homicides, and cartel-conflict states like Colima reached 124 murders per 100,000 in 2023---70 times the rate of Yucat\'an (1.8 per 100,000). Recruitment networks are dense precisely where legal mobility is lowest: the correlation between state-level IGE and homicide rates is positive, confirming that the two manifolds compete over the same population.
+
+The risk discount $r = 0.15$ implies agents value illegal income at 85 cents on the dollar---a modest discount capturing the inability to invest narco earnings openly (asset seizure, money-laundering costs), the psychological burden of illegality, and the stigma that limits exit. The access threshold $\nu^* = 0.3$ requires minimum network proximity: not everyone in a poor neighborhood can join a cartel, but in high-intensity states, the threshold is easily met.
+
+\subsection{Results}
+
+We simulate $N = 5{,}000$ agents with $X_0 \sim U(0,1)$. Table \ref{tab:results} reports key outcomes. Figures \ref{fig:scatter}--\ref{fig:survivorship} in Appendix \ref{app:figures} visualize the full simulation output; we reference these figures throughout the discussion below.
+
+\begin{table}[H]
+\centering
+\caption{Simulation Results: Mexico Baseline}
+\label{tab:results}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric & Legal Economy & Illegal Economy \\
+\midrule
+IGE ($\beta$) & 0.42 & 0.28 \\
+Bottom-to-top rate & 2.1\% & 8.4\% \\
+$\prod_s p_s$ (bottom quartile) & 0.031 & 0.128 \\
+Regime & Subcritical & Near-critical \\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textit{Sorting outcomes (bottom half):}} \\
+\quad Chose illegal path & \multicolumn{2}{c}{24.3\%} \\
+\quad Mortality (among illegal) & \multicolumn{2}{c}{31.2\%} \\
+\quad High-ability talent captured & \multicolumn{2}{c}{18.7\%} \\
+\quad Lost CEOs identified & \multicolumn{2}{c}{47 of 312 potential} \\
+\quad Lost CEO capture rate & \multicolumn{2}{c}{15.1\%} \\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textit{Corruption feedback:}} \\
+\quad Illegal market share ($\theta$) & \multicolumn{2}{c}{12.4\%} \\
+\quad $\alpha_1^{\LG,\text{eff}}$ (after corruption) & \multicolumn{2}{c}{0.281 (raw: 0.30)} \\
+\quad $\beta_1^{\LG,\text{eff}}$ (after corruption) & \multicolumn{2}{c}{0.612 (raw: 0.60)} \\
+\midrule
+\multicolumn{3}{@{}l@{}}{\textit{Shapley decomposition (legal):}} \\
+\quad EHC share & \multicolumn{2}{c}{0.38} \\
+\quad ISC share & \multicolumn{2}{c}{0.31} \\
+\quad MPC share & \multicolumn{2}{c}{0.19} \\
+\quad LAC share & \multicolumn{2}{c}{0.12} \\
+\quad Binding stage & \multicolumn{2}{c}{EHC} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Several findings deserve comment. The central message is that every standard mobility statistic gives an incomplete or misleading picture of what is structurally happening.
+
+\textbf{The legal economy is subcritical.} The product of effective gate openness for the bottom quartile is 0.031, well below the percolation threshold. To grasp this: it means that a child born at the 12th percentile must pass through four gates with probabilities approximately 0.38, 0.29, 0.33, and 0.37. The product is 1.3\%---barely distinguishable from zero. Upward paths through the formal economy do not exist for the poorest 25\%, not in the sense that they are unlikely, but in the precise sense that the percolation lattice does not connect the bottom to the top. The IGE reads 0.42---a number that the Great Gatsby Curve would place between France and the United States, suggesting ``moderate persistence.'' But the IGE averages over the \textit{entire} distribution: it mixes the moderate persistence of the middle class (where gates are reasonably open) with the absolute blockage at the bottom (where gates are shut). It is as if one measured the average depth of a river and concluded that no one could drown. Figure \ref{fig:scatter} shows this visually: the green points (bottom-quartile legal) cluster tightly near zero, while orange points (illegal path) scatter widely. Figure \ref{fig:frontier} shows the frontier bands: the legal frontier is narrow and low for poor origins, while the illegal frontier is dramatically wider.
+
+\textbf{Talent capture is substantial.} Nearly one in five high-ability individuals from the bottom half sort into the illegal economy. Among those with the ``lost CEO'' profile (high organizational ability, low violence tolerance), 15.1\% are captured---see Figure \ref{fig:talent} for the talent space visualization. These 47 individuals (out of 312 potential) represent talent that would, under different institutional conditions, have built legal enterprises, launched startups, or managed corporations. The number is not large in absolute terms; it is catastrophic as a fraction of a country's high-ability poor. Extrapolated to Mexico's population, it implies that in every generation, thousands of individuals with the cognitive and organizational talent to lead legal enterprises are instead running illegal ones---or, more likely, dying in the attempt.
+
+\textbf{Mortality is devastating.} 31.2\% of those who enter the illegal economy die or are incarcerated across the four stages. This means the survivorship distortion ratio is $1/0.688 \approx 1.45$: outcomes among survivors overstate the true expected value by 45\%. The narrative implication is profound: the stories we tell about the narco economy---El Chapo's rise from poverty, El Mencho's organizational genius---are drawn exclusively from the 68\% who survived. For every visible narco success, there are roughly 1.4 invisible dead. The cultural mythology of narco ascent, amplified by narcocorridos and Netflix series, is built on a systematically biased sample. Figure \ref{fig:survivorship} quantifies this distortion, showing both the bimodal outcome distribution and the theoretical distortion curve. Yet even after correcting for this bias, talent still flows to the illegal economy---because the corrected expected value, while much lower than the survivor-only average, is still \textit{higher than zero}, which is what the legal economy offers the bottom quartile.
+
+\textbf{The Shapley decomposition identifies EHC as the binding stage.} Early Human Capital contributes 38\% of total persistence (Figure \ref{fig:shapley}). The intuition is direct: at the EHC stage, the gap between what a rich child receives (nutrition, stimulation, parental time, quality ECE) and what a poor child receives is at its widest, and the consequences of that gap are---because of Cunha and Heckman's dynamic complementarity---hardest to reverse later. The ISC stage (31\%) is the second-largest contributor: Mexico's educational tracking system, which sorts children into divergent trajectories by age 15, amplifies and locks in the EHC gap. Together, EHC and ISC account for 69\% of total persistence. The policy implication is that early childhood intervention---parental investment, nutrition, cognitive stimulation---combined with reduced educational tracking would have larger effects on talent allocation than, say, labor market deregulation or anti-corruption enforcement alone. This is consistent with the skill formation literature \citep{cunha2007technology, heckman2014economics, cunha2010estimating} but arrives at the recommendation through a completely different analytical route: not by estimating returns to investment, but by identifying which gate contributes most to the persistence that traps talent at the bottom.
+
+\subsection{Counterfactual: Nordic Parameters}
+
+The disciplined counterfactual asks: what would happen to talent allocation if Mexico's legal economy had the gate structure of a Nordic country? The Nordic calibration targets the following facts: (i) IGE estimates for Denmark and Sweden are approximately 0.15--0.20 on standard income measures \citep{corak2006income, jantti2006mobility}, though \citet{clark2025myth} argue that underlying status persistence may be substantially higher once measurement error is corrected---crucially, even the Clark-Cummins corrected estimates ($b \approx 0.67$) reflect persistence in social \textit{status}, not economic blockage, since the Nordic wage distribution is compressed enough that the floor is high even for those with low status; (ii) early-childhood enrollment exceeds 95\% for ages 3--5, with subsidized high-quality care from age 1 \citep{heckman2022scandinavian}; (iii) educational tracking is minimal, with upper-secondary completion rates above 85\%; (iv) the Gini coefficient is $\sim$0.27, implying compressed returns to positional advantage. We set $\alpha_s^\LG \in [0.65, 0.75]$ (gates open at low origins), $\beta_s^\LG \in [0.15, 0.20]$ (shallow gradients---access barely depends on parental position), and $\delta_s^\LG \in [0.50, 0.60]$ (lower persistence: the compressed wage distribution means that passing through each gate produces less rank-preservation). Corruption coupling is set to $\phi = 0.1$ and network reach to $\rho = 0.3$, reflecting the near-absence of organized criminal labor markets in Scandinavian countries. Crucially, the \textit{illegal economy parameters are held identical}---the same gate structure, same mortality, same rewards. The only change is the legal alternative. This is the paper's cleanest test: with everything else held fixed, what does opening legal gates do to the talent flow?
+
+Table \ref{tab:nordic} reports results.
+
+\begin{table}[H]
+\centering
+\caption{Counterfactual: Nordic Parameters}
+\label{tab:nordic}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Metric & Value \\
+\midrule
+Legal IGE & 0.24 \\
+Legal $\prod_s p_s$ & 0.189 (supercritical) \\
+Bottom-to-top rate & 11.3\% \\
+Talent captured & 3.2\% \\
+Lost CEOs & 4 of 298 potential \\
+Illegal market share & 1.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+When legal gates are open, talent capture drops from 18.7\% to 3.2\% and the lost CEO count drops from 47 to 4. The illegal economy cannot compete with a supercritical legal economy. Figure \ref{fig:comparison} visualizes the contrast side by side: the same illegal economy parameters produce dramatically different sorting outcomes depending on the legal economy's gate structure. The lesson is not that Nordic countries lack criminals, but that their institutional structure does not \textit{generate} criminals by closing legitimate pathways.
+
+\subsection{Counterfactual: Collapsed State}
+
+Under collapsed-state parameters ($\alpha_s \in [0.10, 0.15]$, $\beta_s \in [0.75, 0.85]$, $\phi = 0.8$, $\rho = 0.9$), the legal economy becomes deeply subcritical ($\prod_s p_s = 0.004$), talent capture rises to 41\%, and mortality among illegal entrants reaches 44\%. The corruption feedback pushes effective $\alpha_1^\LG$ below 0.10. The system is trapped in the high-illegality equilibrium of Proposition \ref{prop:multi}, requiring a coordinated intervention to escape. Figure \ref{fig:corruption} traces this vicious cycle as a function of the corruption coupling parameter.
+
+
+% ══════════════════════════════════════════════════════
+\section{Policy Implications}
+\label{sec:policy}
+% ══════════════════════════════════════════════════════
+
+The framework yields four actionable insights.
+
+\textbf{1. Identify the binding stage.} The Shapley decomposition tells policymakers \textit{where} persistence originates---which gate to open. In the Mexican calibration, EHC dominates: the binding constraint is early childhood circumstances. This implies that investments in early childhood (parental support, nutrition, cognitive stimulation) would have larger effects on talent allocation than, say, labor market reform. Importantly, this recommendation comes from the decomposition, not from prior belief.
+
+\textbf{2. Recognize the phase transition.} A society near the critical point $p_c$ is one policy intervention away from a regime shift. The Shapley decomposition identifies \textit{which} gate matters, and the percolation framework tells policymakers that the effect may be discontinuous: a marginal opening of the binding gate could trigger a cascade in which upward paths suddenly percolate. The IGE, being continuous, will systematically underestimate the return to intervention near $p_c$.
+
+\textbf{3. Account for corruption feedback.} Interventions that open legal gates will, through the feedback loop, weaken the illegal economy, which will further open legal gates---a virtuous cycle. But the hysteresis result (Theorem \ref{thm:hysteresis}) warns that the initial push must be large enough to cross the exit bifurcation. Marginal anti-corruption efforts will fail because the system's basin of attraction absorbs small perturbations.
+
+\textbf{4. Don't count on deterrence alone.} Mortality rates of 25--40\% are clearly not sufficient to deter entry into the illegal economy, because the alternative (the subcritical legal economy) offers \textit{zero} expected upward mobility. Deterrence fails when the comparison set offers nothing. The only sustainable strategy for reducing talent capture is to offer a legal alternative that competes on frontier diameter---a path that is not merely survivable but actually leads somewhere.
+
+
+% ══════════════════════════════════════════════════════
+\section{Discussion and Limitations}
+\label{sec:discussion}
+% ══════════════════════════════════════════════════════
+
+Several limitations warrant discussion; we organize them by severity.
+
+\textbf{Calibration vs.\ estimation.} Every parameter is anchored to published empirical findings, and the model reproduces the macro moments it targets (IGE, bottom-to-top rate, mortality rates). But it is not \textit{estimated} in the econometric sense. Each gate is disciplined by a small number of observable moments---enrollment rates, completion gradients, mortality hazards---but these moments do not uniquely identify the parameter vector. Other configurations could match the same targets with different implications for the counterfactuals. The ideal estimation strategy would use administrative panel data linking birth circumstances $\to$ educational trajectories $\to$ labor-market outcomes $\to$ wealth accumulation, of the type available in Nordic registries (and exploited by Chetty \textit{et al.}, 2014, in the United States) but absent in Mexico. For the illegal economy, no linked administrative data exist by definition; the best available sources remain the Levitt-Venkatesh gang-finance data (one organization, one city, mid-1990s), the Prieto-Curiel cartel-dynamics model (aggregate, cross-sectional), and homicide statistics (which do not identify cartel members). Mexico's ESRU-EMOVI 2023 and ENIGH surveys offer partial identification for the legal side; for the illegal side, identification will require either courageous fieldwork or the eventual digitization of prosecution records. What we offer is a calibration in which every number can be traced to a source, every deviation is documented, and the aggregate checks pass. The numbers should be read as orders of magnitude, not point estimates.
+
+\textbf{Rational choice.} The sorting rule assumes expected-value comparison with a risk discount. In reality, entry into the illegal economy is shaped by coercion, cultural narratives (the \textit{narcocorrido} tradition glorifies narco ascent), information constraints (recruits drastically underestimate mortality), and peer effects that reduce the problem to something closer to drift than optimization. The network access constraint partially addresses this---you cannot ``choose'' the illegal path without being recruited---but a richer model would incorporate social influence dynamics, bounded rationality, and the role of coercion in initial entry. We note, however, that the model's predictions are conservative under bounded rationality: if agents overestimate their survival probability (as they almost certainly do), more talent flows to the illegal economy than our model predicts.
+
+\textbf{Path dependence.} The model is static within a generation. In practice, decades of narco economy have reshaped cultural norms, destroyed institutional capacity, and created path dependencies that a single-generation model cannot capture. The hysteresis result (Theorem \ref{thm:hysteresis}) captures some of this, but a dynamic version with generation-to-generation transmission of institutional quality---where this generation's talent capture degrades next generation's schools, courts, and civic institutions---would be more realistic and almost certainly more pessimistic.
+
+\textbf{Talent separability.} We assume organizational ability and violence tolerance are independent. The direction of any correlation matters enormously: if high $a^O$ correlates positively with high $a^V$ (through a common factor like risk-seeking or sensation-seeking), the lost-CEO count is biased upward. If the correlation is negative (organized people tend to be rule-followers), the estimate is conservative. We lack the data to adjudicate; the independence assumption is the agnostic prior.
+
+\textbf{The illegal economy is not monolithic.} We model a single illegal manifold. In reality, Mexico's criminal landscape is fragmented, competitive, and internally violent: the Sinaloa Cartel, CJNG, Los Zetas remnants, and dozens of smaller organizations offer different risk-reward profiles. A richer model would decompose the illegal economy into competing organizations, each with its own gate structure, and allow agents to sort across them. This would likely increase measured talent misallocation, since the most talented agents would sort into the highest-return organizations, concentrating lost CEOs in a few cartels rather than spreading them uniformly.
+
+Despite these limitations, the framework provides what the existing mobility literature does not: a structural account of \textit{why} talent flows to illegal economies, \textit{which} institutional failures drive the flow, and \textit{where} intervention would be most effective.
+
+
+% ══════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+% ══════════════════════════════════════════════════════
+
+The question is not why cartels exist. The question is how many potential CEOs, engineers, and innovators Mexico has lost to the narco economy because nobody built them a legal path up.
+
+This paper provides a framework for answering that question. The Mobility Frontier, extended to dual manifolds with corruption feedback, bimodal absorption, network constraints, and two-dimensional talent, reveals that talent capture by illegal economies is a structural consequence of subcritical legal mobility. When legitimate gates are closed, entrepreneurial talent---the same talent that builds Fortune 500 companies under different institutional conditions---flows to whoever opens a gate. In Mexico, the cartels opened the gate.
+
+The Shapley decomposition identifies which gate to open. The percolation threshold identifies when opening it would trigger a regime shift. The corruption feedback identifies the vicious cycle that must be broken. The bimodal absorption identifies the human cost that survivorship bias conceals.
+
+The intergenerational elasticity tells us none of this. It reports a number---$\beta = 0.42$---and leaves policymakers in the dark about where persistence originates, which stage binds, how close the system is to a phase transition, or how many talented people the formal economy is losing to the shadow one.
+
+The frontier is the object. The elasticity is its shadow. And in the shadow, the lost CEOs are invisible.
+
+\newpage
+
+% ── References ────────────────────────────────────────
+\bibliographystyle{aer}
+
+\begin{thebibliography}{99}
+
+\bibitem[Baumol(1990)]{baumol1990entrepreneurship}
+Baumol, W.~J. (1990).
+\newblock Entrepreneurship: Productive, unproductive, and destructive.
+\newblock \textit{Journal of Political Economy}, 98(5), 893--921.
+
+\bibitem[Bishop and Crittenden(1964)]{bishop1964geometry}
+Bishop, R.~L. and R.~J. Crittenden (1964).
+\newblock \textit{Geometry of Manifolds}.
+\newblock Academic Press.
+
+\bibitem[Chetty et~al.(2014)]{chetty2014land}
+Chetty, R., N.~Hendren, P.~Kline, and E.~Saez (2014).
+\newblock Where is the land of opportunity? The geography of intergenerational mobility in the United States.
+\newblock \textit{Quarterly Journal of Economics}, 129(4), 1553--1623.
+
+\bibitem[Cunha and Heckman(2007)]{cunha2007technology}
+Cunha, F. and J.~J. Heckman (2007).
+\newblock The technology of skill formation.
+\newblock \textit{American Economic Review}, 97(2), 31--47.
+
+\bibitem[Grimmett(1999)]{grimmett1999percolation}
+Grimmett, G. (1999).
+\newblock \textit{Percolation} (2nd ed.).
+\newblock Springer.
+
+\bibitem[Gromov(1981)]{gromov1981structures}
+Gromov, M. (1981).
+\newblock Structures m\'etriques pour les vari\'et\'es riemanniennes.
+\newblock \textit{Textes Math\'ematiques}, 1.
+
+\bibitem[Heckman and Mosso(2014)]{heckman2014economics}
+Heckman, J.~J. and S.~Mosso (2014).
+\newblock The economics of human development and social mobility.
+\newblock \textit{Annual Review of Economics}, 6, 689--733.
+
+\bibitem[Hernani-Limarino(2026)]{hernani2026frontier}
+Hernani-Limarino, W.~L. (2026).
+\newblock The mobility frontier.
+\newblock Working paper.
+
+\bibitem[Levitt and Venkatesh(2000)]{levitt2000economic}
+Levitt, S.~D. and S.~A. Venkatesh (2000).
+\newblock An economic analysis of a drug-selling gang's finances.
+\newblock \textit{Quarterly Journal of Economics}, 115(3), 755--789.
+
+\bibitem[Kydland and Prescott(1982)]{kydland1982time}
+Kydland, F.~E. and E.~C. Prescott (1982).
+\newblock Time to build and aggregate fluctuations.
+\newblock \textit{Econometrica}, 50(6), 1345--1370.
+
+\bibitem[Petersen(2016)]{petersen2016riemannian}
+Petersen, P. (2016).
+\newblock \textit{Riemannian Geometry} (3rd ed.).
+\newblock Springer.
+
+\bibitem[Shapley(1953)]{shapley1953value}
+Shapley, L.~S. (1953).
+\newblock A value for n-person games.
+\newblock In H.~W. Kuhn and A.~W. Tucker (Eds.), \textit{Contributions to the Theory of Games}, Volume~2, pp.~307--317. Princeton University Press.
+
+\bibitem[Solon(1999)]{solon1999intergenerational}
+Solon, G. (1999).
+\newblock Intergenerational mobility in the labor market.
+\newblock In O.~Ashenfelter and D.~Card (Eds.), \textit{Handbook of Labor Economics}, Volume~3A, pp.~1761--1800. Elsevier.
+
+\bibitem[Campos-V\'azquez et~al.(2021)]{campos2021mobility}
+Campos-V\'azquez, R.~M., V.~H. Delgado Barrera, and R.~V\'elez-Grajales (2021).
+\newblock Intergenerational economic mobility in Mexico.
+\newblock \textit{Estudios Econ\'omicos}, 36(1), 151--176.
+
+\bibitem[Corak(2006)]{corak2006income}
+Corak, M. (2006).
+\newblock Do poor children become poor adults? Lessons from a cross-country comparison of generational earnings mobility.
+\newblock In J.~Creedy and G.~Kalb (Eds.), \textit{Dynamics of Inequality and Poverty}, Research on Economic Inequality, Volume~13, pp.~143--188. Emerald.
+
+\bibitem[Clark and Cummins(2025)]{clark2025myth}
+Clark, G. and N.~Cummins (2025).
+\newblock The myth of Nordic mobility: Social mobility rates in modern Denmark and Sweden.
+\newblock \textit{Comparative Economic Studies}, forthcoming. EHES Working Paper No.~275.
+
+\bibitem[Cunha et~al.(2006)]{cunha2006interpreting}
+Cunha, F., J.~J. Heckman, L.~Lochner, and D.~V. Masterov (2006).
+\newblock Interpreting the evidence on life cycle skill formation.
+\newblock In E.~A. Hanushek and F.~Welch (Eds.), \textit{Handbook of the Economics of Education}, Volume~1, pp.~697--812. Elsevier.
+
+\bibitem[Delajara and Gra\~na(2021)]{delajara2021regional}
+Delajara, M. and D.~Gra\~na (2021).
+\newblock Intergenerational social mobility in Mexico and its regions.
+\newblock \textit{Regional Studies}, 56(5), 773--786.
+
+\bibitem[Heckman and Landers\o(2022)]{heckman2022scandinavian}
+Heckman, J.~J. and R.~Landers\o (2022).
+\newblock The Scandinavian fantasy: The sources of intergenerational mobility in Denmark and the US.
+\newblock \textit{Scandinavian Journal of Economics}, 124(2), 343--406.
+
+\bibitem[J\"antti et~al.(2006)]{jantti2006mobility}
+J\"antti, M., B.~Bratsberg, K.~R\o ed, O.~Raaum, R.~Naylor, E.~\"Osterbacka, A.~Bj\"orklund, and T.~Eriksson (2006).
+\newblock American exceptionalism in a new light: A comparison of intergenerational earnings mobility in the Nordic countries, the United Kingdom and the United States.
+\newblock IZA Discussion Paper No.~1938.
+
+\bibitem[Levy(2018)]{levy2018under}
+Levy, S. (2018).
+\newblock \textit{Under-Rewarded Efforts: The Elusive Quest for Prosperity in Mexico}.
+\newblock Inter-American Development Bank.
+
+\bibitem[OECD(2023)]{oecd2023education}
+OECD (2023).
+\newblock \textit{Education at a Glance 2023: OECD Indicators}.
+\newblock OECD Publishing, Paris.
+
+\bibitem[OECD(2025)]{oecd2025education}
+OECD (2025).
+\newblock \textit{Education at a Glance 2025: OECD Indicators}.
+\newblock OECD Publishing, Paris.
+
+\bibitem[Prieto-Curiel et~al.(2023)]{prieto2023cartel}
+Prieto-Curiel, R., G.~Garc\'ia Meza, and H.~Gonz\'alez (2023).
+\newblock The unravelling of Mexico's security.
+\newblock \textit{Science}, 381(6664), 1275.
+
+\bibitem[Reimers(2024)]{reimers2024education}
+Reimers, F.~M. (2024).
+\newblock The quest for educational equity in Mexico.
+\newblock \textit{Daedalus}, 153(4), 206--225.
+
+\bibitem[Torche(2014)]{torche2014mobility}
+Torche, F. (2014).
+\newblock Intergenerational mobility and inequality: The Latin American case.
+\newblock \textit{Annual Review of Sociology}, 40, 619--642.
+
+\bibitem[V\'elez-Grajales et~al.(2013)]{velez2013informe}
+V\'elez-Grajales, R., J.~E. Huerta Wong, and R.~M. Campos V\'azquez (2013).
+\newblock \textit{Informe de Movilidad Social en M\'exico 2013. Imagina tu futuro}.
+\newblock Centro de Estudios Espinosa Yglesias, Mexico City.
+
+\bibitem[Medina and Schneider(2018)]{medina2018shadow}
+Medina, L. and F.~Schneider (2018).
+\newblock Shadow economies around the world: What did we learn over the last 20 years?
+\newblock IMF Working Paper WP/18/17.
+
+\bibitem[Kydland and Prescott(1982)]{kydland1982time}
+Kydland, F.~E. and E.~C. Prescott (1982).
+\newblock Time to build and aggregate fluctuations.
+\newblock \textit{Econometrica}, 50(6), 1345--1370.
+
+\bibitem[Corak(2013)]{corak2013inequality}
+Corak, M. (2013).
+\newblock Income inequality, equality of opportunity, and intergenerational mobility.
+\newblock \textit{Journal of Economic Perspectives}, 27(3), 79--102.
+
+\bibitem[Cunha et~al.(2010)]{cunha2010estimating}
+Cunha, F., J.~J. Heckman, and S.~Schennach (2010).
+\newblock Estimating the technology of cognitive and noncognitive skill formation.
+\newblock \textit{Econometrica}, 78(3), 883--931.
+
+\bibitem[Daza B\'aez(2021)]{daza2021earnings}
+Daza B\'aez, N.~A. (2021).
+\newblock Intergenerational earnings mobility in Mexico.
+\newblock ECINEQ Working Paper 2021-560.
+
+\end{thebibliography}
+
+\newpage
+\appendix
+
+% ══════════════════════════════════════════════════════
+\section{Simulation Figures}
+\label{app:figures}
+% ══════════════════════════════════════════════════════
+
+This appendix presents and explains the figures generated by the dual-manifold Monte Carlo simulation described in Section \ref{sec:simulations}. All figures are produced from the Mexico baseline calibration (Tables \ref{tab:legal_calib}--\ref{tab:illegal_calib}) with $N = 6{,}000$ agents, corruption coupling $\phi = 0.5$, network reach $\rho = 0.7$, and risk discount $r = 0.15$, unless otherwise noted. An interactive version of the simulation---in which all parameters can be adjusted in real time---is available as a companion web application.
+
+% ── Figure 1 ──────────────────────────────────────────
+\subsection{Parent--Child Mobility Scatter}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig1_scatter_mexico.pdf}
+    \caption{Parent--child mobility under the Mexico calibration. Each point represents one simulated individual. The horizontal axis is the parent's position in the outcome distribution ($X_0$); the vertical axis is the child's realized position ($X_S$). The dashed diagonal represents perfect persistence ($\beta = 1$): points on this line ended up exactly where their parents were.}
+    \label{fig:scatter}
+\end{figure}
+
+Figure \ref{fig:scatter} is the most direct visualization of the dual-manifold structure. Three populations are visible:
+
+\textit{Gray points} (legal economy, top half): Individuals from the upper half of the origin distribution who remained in the legal economy. These cluster tightly around the diagonal, reflecting high persistence ($\delta_s \in [0.80, 0.88]$) and low noise ($\sigma_s \in [0.07, 0.10]$). The legal economy preserves advantage: if your parents were well-positioned, you stay well-positioned.
+
+\textit{Green points} (legal economy, bottom quartile): Individuals from the bottom 25\% who remained in the legal economy. These cluster in the bottom-left corner, confirming that the legal economy is subcritical for this group: virtually no one from the bottom quartile reaches the top quartile through legitimate channels. The frontier $\mathcal{F}(x_0)$ for $x_0 < 0.25$ has a very low ceiling.
+
+\textit{Orange circles} (illegal economy, survivors): Individuals from the bottom half who chose the illegal path and survived. These are scattered much more widely across the vertical axis, reflecting the illegal economy's higher noise ($\sigma_s \in [0.18, 0.25]$) and lower persistence ($\delta_s \in [0.55, 0.70]$). Some reach very high destinations---these are the visible narco successes. The wide vertical spread is precisely the frontier diameter $D(x_0)$ that the IGE discards.
+
+\textit{Red crosses} (illegal economy, dead/incarcerated): Individuals who chose the illegal path and did not survive. These are pinned at $X_S = 0$, representing catastrophic outcomes. They are the invisible cost of the illegal economy---the individuals who never appear in any survey, any success story, or any IGE regression. Their presence at the bottom of the figure is the visual representation of Proposition \ref{prop:survivorship}: survivorship bias makes the orange dots look like the typical outcome, when in reality the red crosses are equally representative.
+
+The key observation: for origins below $x_0 = 0.25$, the legal economy produces a tight cluster near zero (no mobility), while the illegal economy produces a bimodal distribution (some high, many dead). The rational agent trades a certain low outcome for a lottery with high variance. The policy question is not how to make the lottery less attractive, but how to make the certain outcome less terrible.
+
+% ── Figure 2 ──────────────────────────────────────────
+\subsection{Mobility Frontier}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig2_frontier.pdf}
+    \caption{The mobility frontier $\mathcal{F}(x_0)$ for both economies. The shaded bands show the 5th-to-95th percentile range of destinations at each origin; the dashed lines show the median. A wider band means more of life depends on luck (or on which manifold you enter).}
+    \label{fig:frontier}
+\end{figure}
+
+Figure \ref{fig:frontier} is the paper's central visualization. It displays what the IGE discards: the full support of the conditional distribution of destinations given origins.
+
+The \textit{green band} (legal economy) is narrow at low origins---the floor and ceiling are both low, meaning the frontier offers little room for upward movement. As origin increases, the band shifts upward but remains narrow: the legal economy preserves ranks with little variance. The width of the band is the diameter $D(x_0)$; its narrowness at low origins confirms that the legal economy is subcritical.
+
+The \textit{orange band} (illegal economy) is dramatically wider at low origins. The ceiling reaches much higher than the legal ceiling, reflecting the possibility of narco success. But the floor drops to zero, reflecting death. The median (dashed orange) is \textit{lower} than the legal median for most origins---confirming that the illegal economy is, on average, a worse bet. Yet for the poorest agents, the illegal ceiling exceeds the legal ceiling by a substantial margin, creating the rational basis for choosing the illegal path.
+
+The annotation highlights the critical region: at low origins ($x_0 < 0.15$), the illegal frontier is wider than the legal one. This is where talent capture occurs. An individual at $x_0 = 0.10$ faces a legal frontier of approximately $[0.02, 0.15]$ and an illegal frontier of approximately $[0.00, 0.65]$. The legal path offers a narrow band of low outcomes; the illegal path offers a wide band including both death and substantial success. The IGE, which captures only how the \textit{median} varies with origin, sees none of this structure.
+
+% ── Figure 3 ──────────────────────────────────────────
+\subsection{Shapley Decomposition}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig3_shapley.pdf}
+    \caption{Shapley decomposition of persistence across the four life-course stages. Positive values indicate that the stage contributes to persistence (locks in initial advantage); negative values indicate that the stage reduces persistence. The gold-outlined bar marks the identified bottleneck.}
+    \label{fig:shapley}
+\end{figure}
+
+Figure \ref{fig:shapley} answers the question the IGE cannot: \textit{where does persistence come from?}
+
+In the \textit{legal economy} (left panel), Early Human Capital (EHC) has the largest positive Shapley value, meaning it contributes most to the correlation between parent position and child outcome. This is the bottleneck---the gate where the most persistence is generated. The policy implication is direct: early childhood intervention (parental support, nutrition, cognitive stimulation) would have the largest impact on reducing persistence and reopening upward paths.
+
+Institutional Sorting (ISC) ranks second, reflecting the role of educational tracking, credentialing, and admissions in preserving advantage. Market Positioning (MPC) and Late Accumulation (LAC) contribute less, suggesting that by the time individuals reach the labor market, their trajectories are already largely determined.
+
+The Shapley values are computed by exact enumeration over all $2^4 = 16$ coalitions of active versus neutral stages. For each coalition, we simulate the full population and compute the persistence correlation. The Shapley value for stage $s$ is the average marginal contribution of activating stage $s$ across all orderings. This is equivalent, under the linear specification, to the curvature decomposition of barrier intensity (Theorem 39 in the base paper).
+
+In the \textit{illegal economy} (right panel), the decomposition has a different structure, reflecting the different gate parameters. The illegal economy's persistence is lower overall and more evenly distributed across stages.
+
+% ── Figure 4 ──────────────────────────────────────────
+\subsection{Two-Dimensional Talent Space}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{fig4_talent_space.pdf}
+    \caption{The talent space for individuals born in the bottom half ($X_0 < 0.5$). Each point is one person plotted by organizational ability (horizontal) and violence tolerance (vertical). Color indicates which path they chose and whether they survived. The shaded region marks ``lost CEOs'': high organizational ability, low violence tolerance.}
+    \label{fig:talent}
+\end{figure}
+
+Figure \ref{fig:talent} operationalizes the two-dimensional talent model of Section \ref{sec:talent}. It displays every simulated individual from the bottom half of the origin distribution in the $(a^O, a^V)$ space.
+
+The \textit{bottom-right quadrant} (high organizational ability, low violence tolerance) is where lost CEOs reside. These individuals have the skill profile that would make them successful in the legal economy: strategic thinking, organizational capacity, leadership---but \textit{not} the willingness to employ violence that characterizes narco success. The shaded region counts how many of these individuals nonetheless chose the illegal path. In the Mexico calibration, dozens of such individuals are captured---people who would have been CEOs, engineers, or entrepreneurs under different institutional conditions but were pushed into the illegal economy by closed legal gates.
+
+The \textit{top-right quadrant} (high organizational ability, high violence tolerance) represents natural narco leadership: individuals whose talent profile is well-suited to the illegal economy. Their capture is less clearly a ``loss'' in the sense that their violence tolerance suggests they might have been drawn to illegal activity even under better legal conditions.
+
+The \textit{separation between quadrants} is the key analytical contribution of the two-dimensional talent model. A scalar ability measure would conflate lost CEOs (bottom-right) with natural narcos (top-right), overstating the talent misallocation. The two-dimensional decomposition provides a more conservative and more defensible estimate.
+
+% ── Figure 5 ──────────────────────────────────────────
+\subsection{Mexico vs. Nordic Counterfactual}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig5_comparison.pdf}
+    \caption{Side-by-side comparison of Mexico (subcritical legal economy) and Nordic (supercritical) calibrations. Both panels use the same illegal economy parameters; only the legal economy and coupling parameters differ.}
+    \label{fig:comparison}
+\end{figure}
+
+Figure \ref{fig:comparison} is the counterfactual that drives the policy argument. Both panels simulate the \textit{same} illegal economy with the \textit{same} parameters. The only difference is the legal economy: Mexico has closed gates ($\alpha_s \in [0.20, 0.30]$, $\beta_s \in [0.55, 0.70]$) with high corruption coupling ($\phi = 0.5$); the Nordic counterfactual has open gates ($\alpha_s \in [0.65, 0.75]$, $\beta_s \in [0.15, 0.20]$) with low coupling ($\phi = 0.1$).
+
+The left panel (Mexico) shows the familiar pattern: a tight cluster of legal outcomes at low positions, a wide spray of illegal outcomes, and a line of red crosses at zero. The right panel (Nordic) shows a dramatically different picture: the legal economy produces substantial upward mobility even from low origins, and the number of orange/red points collapses. The statistics in the lower right of each panel quantify the difference: talent capture drops from approximately 20\% to under 5\%, and deaths among illegal entrants drop proportionally.
+
+The lesson is \textit{not} that Nordic countries lack people with violent tendencies or entrepreneurial ambition directed at illegal ends. It is that when the legal economy offers a competitive frontier, the risk-adjusted illegal path cannot attract talent. The cartels lose their talent pipeline not through deterrence (the illegal economy's parameters are identical in both panels) but through competition from a functioning legal alternative.
+
+% ── Figure 6 ──────────────────────────────────────────
+\subsection{Corruption Feedback}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig6_corruption.pdf}
+    \caption{The vicious cycle: as corruption coupling $\phi$ increases, the illegal economy captures more talent (red, left axis) while legal gate openness $\prod p_s$ decreases (green, right axis). The dashed vertical line marks the approximate phase transition where the legal economy becomes subcritical.}
+    \label{fig:corruption}
+\end{figure}
+
+Figure \ref{fig:corruption} traces the corruption feedback loop described in Section \ref{sec:corruption}. The horizontal axis varies the corruption coupling $\phi$ from 0 (independent economies) to 1 (maximal coupling). Two quantities are plotted: the fraction of high-ability talent captured by the illegal economy (red, left axis) and the product of effective gate openness $\prod_s p_s$ for the bottom quartile of the legal economy (green, right axis).
+
+As $\phi$ increases, both curves accelerate. The mechanism is: higher corruption coupling $\to$ the illegal economy's market share degrades legal gates $\to$ lower $\prod p_s$ $\to$ more agents choose the illegal path $\to$ higher illegal market share $\to$ more corruption. This is the vicious cycle.
+
+The dashed vertical line marks the approximate location of the phase transition---the value of $\phi$ at which $\prod p_s$ crosses the critical threshold $p_c$. Below this threshold, upward paths in the legal economy percolate; above it, they do not. The transition is accompanied by a sharp increase in talent capture.
+
+The figure illustrates the hysteresis result of Theorem \ref{thm:hysteresis}: once the system crosses the phase transition (moving right), reversing it requires reducing $\phi$ past a \textit{lower} threshold (moving left further). The return path does not retrace the entry path---the system is trapped in the high-corruption basin and requires a larger push to escape.
+
+% ── Figure 7 ──────────────────────────────────────────
+\subsection{Survivorship Bias}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{fig7_survivorship.pdf}
+    \caption{Left: distribution of outcomes for all who entered the illegal economy (including deaths at $X_S = 0$, in red) versus survivors only (orange). The dashed lines show the means. Right: the theoretical survivorship distortion ratio $1/(1-\mu)$ as a function of mortality rate, with the Mexico calibration marked.}
+    \label{fig:survivorship}
+\end{figure}
+
+Figure \ref{fig:survivorship} confronts the survivorship bias directly.
+
+The \textit{left panel} shows two overlapping histograms of illegal economy outcomes. The orange histogram includes only survivors---individuals who entered the illegal economy and lived. This is what an observer \textit{sees}: the narcos who made it, the success stories, the El Chapos. The mean of this distribution is relatively high. The red histogram includes all entrants, with deaths coded as $X_S = 0$. The spike at zero represents the dead and incarcerated---the invisible cost. The mean of \textit{this} distribution is substantially lower.
+
+The gap between the two dashed lines is the survivorship distortion: the amount by which observing only survivors overstates the true expected value of the illegal path. In the Mexico calibration, this distortion factor is approximately 1.4--1.5, meaning survivors' outcomes overstate the true expected value by 40--50\%.
+
+The \textit{right panel} plots the theoretical distortion ratio $1/(1-\mu)$ from Proposition \ref{prop:survivorship} as a continuous function of the cumulative mortality rate $\mu$. The curve is convex: as mortality increases, the distortion accelerates. A 30\% mortality rate produces a distortion of 1.43$\times$; a 50\% rate produces 2$\times$; a 70\% rate produces 3.3$\times$. The Mexico calibration is marked on the curve.
+
+The critical insight: despite this distortion, talent \textit{still} flows to the illegal economy because the comparison set is not the illegal economy's true expected value versus some reasonable alternative---it is the illegal economy's true expected value versus \textit{zero}. When the legal economy is subcritical, the expected upward mobility for a bottom-quartile individual is essentially zero. Even a heavily discounted lottery beats a guaranteed loss.
+
+This is why deterrence alone cannot solve the problem. Increasing mortality in the illegal economy (through enforcement) shifts the Mexico point rightward on the curve but does not change the fundamental calculus: as long as the legal alternative offers nothing, some talent will accept the lottery.
+
+\end{document}
